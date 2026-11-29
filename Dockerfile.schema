@@ -17,7 +17,7 @@
 # Pinned by tag and digest. The round trip (a database built from schema.sql, then `plan`: "No changes detected.") is
 # repeated by CI on every pull request and push to main, so a Dependabot bump of this line is tested before it merges.
 # Bump tag and digest together; do not switch to a floating tag.
-FROM pgplex/pgschema:1.14.1@sha256:9473269754062985f740e6eee60dfa8a557a5dc38c65656468d1669d07dffd88
+FROM pgplex/pgschema:1.15.0@sha256:c526a31e58df3052035a99a0e12c340c7205a3d7fb5bd9cddb5c1942072ce06f
 
 # plan and apply start an embedded PostgreSQL to check schema.sql against, and the base image does not
 # contain one: every run (each in a fresh container) would download it from Maven Central, and fail
