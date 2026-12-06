@@ -8,7 +8,7 @@
 #
 # All stages are pinned by tag and digest (checked 2026-11-22) to the exact Node version already running in production.
 # Bump tag and digest together, deliberately (docker buildx imagetools inspect <tag>); do not switch to a floating tag.
-FROM node:26.13.1-alpine3.24@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS assets
+FROM node:26.14.0-alpine3.24@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f AS assets
 
 WORKDIR /build
 
@@ -34,7 +34,7 @@ RUN find public -type f \( -name '*.js' -o -name '*.css' \) -print0 \
  && [ "$(find /out -type f | wc -l)" -gt 0 ] \
  && [ "$(find /out -type f | wc -l)" -eq "$(find public -type f \( -name '*.js' -o -name '*.css' \) | wc -l)" ]
 
-FROM node:26.13.1-alpine3.24@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS compile
+FROM node:26.14.0-alpine3.24@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f AS compile
 
 WORKDIR /build
 
@@ -50,7 +50,7 @@ COPY shared ./shared
 RUN node_modules/.bin/tsc --outDir /out \
  && [ -f /out/server.js ] && [ -d /out/routes ]
 
-FROM node:26.13.1-alpine3.24@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5
+FROM node:26.14.0-alpine3.24@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f
 
 # Set here (not only in compose) so a forgotten compose line can't silently
 # drop the Secure flag on the session cookie again. Compose/CI can still
