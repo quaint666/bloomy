@@ -1,5 +1,7 @@
 # Bloomy: how it works
 
+Last edited: 2026-12-22
+
 Short and current. Detail, the API table and the locked decisions are in `00-HANDOFF.md`; where this page and the code disagree, the code wins.
 
 ## 1. What it is
@@ -20,7 +22,7 @@ browser ───────► Express (server.ts)
 
 ## 2. A request, in the order `server.ts` mounts things
 
-1. Security headers (helmet, strict CSP), sessions (stored in Postgres), JSON body, site rate limit.
+1. Security headers (helmet, strict CSP), sessions (stored in Postgres), JSON body, a cross-site `Origin` check on state-changing requests, site rate limit.
 2. `pageRenderer()`: `/`, `/landing`, `/blog`, `/blog/<slug>` and every `/<name>.html` except `admin-*.html`.
 3. `express.static`: fonts, images, the bundled scripts and styles, and the admin pages.
 4. `/sitemap.xml`, `/healthz`, then the `/api/...` routers, then one error handler.
