@@ -22,7 +22,8 @@ Empty.
 ## Known limits
 
 - The schema image has scan findings inside pgschema; no release seen that fixes them (v2.0.2 lists the same Go dependencies).
-- The image build downloads a jar from Maven Central, which has answered `429` once; re-run the job.
+- The image build downloads a jar from Maven Central, which answered `429` twice on 2026-12-23; re-run the job later. A retry or a cached copy in `Dockerfile.schema` would fix it.
+- `campaign_editor_test` once failed because its own server did not start within 10 s (2026-12-23, cause unknown: the test discards the server's output).
 - The promote step in the homelab does not yet read the `upgrade tested:` line [stated 2026-12-23].
 
 ## Not verified
