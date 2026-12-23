@@ -54,7 +54,7 @@ check("no admin route has middleware this test does not know (it might be a guar
 check("login is rate-limited, and the 2FA and password routes have their limiter", admin.find((r) => r.key === "POST /api/admin/login")?.chain.includes("loginLimiter") && admin.filter((r) => /\/me\/2fa\/(setup|enable|recovery-codes|disable)$/.test(r.path)).every((r) => r.chain.includes("twoFactorLimiter")) && admin.find((r) => r.key === "POST /api/admin/me/password")?.chain.includes("passwordLimiter"));
 
 // ============================================================ B. in the docs
-const doc = fs.readFileSync(path.join(ROOT, "docs", "00-HANDOFF.md"), "utf8");
+const doc = fs.readFileSync(path.join(ROOT, "docs", "api.md"), "utf8");
 const who = new Map();
 for (const line of doc.split("\n")) { const m = line.match(/^\| (GET|POST|PATCH|PUT|DELETE|HEAD) \| `([^`]+)`[^|]*\| ([^|]+) \| ([^|]+) \|/); if (m) who.set(`${m[1]} ${m[2].split(" ")[0]}`, m[3].trim()); }
 const wrongWho = [];
