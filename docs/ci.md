@@ -36,7 +36,7 @@ afterwards, outside this repo (the homelab)
 | The upgrade test | Make the schema change additive, or check the `PROD_` variables |
 | `test` on `main` | Fix it before promoting that build |
 
-**By hand.** Dependabot opens minor and patch updates for actions, npm and images; major versions are ignored and nobody is told. It does not see the scanner pin (`TRIVY_IMAGE` in `.github/scan.sh`; read Trivy's security advisories before a bump), the `postgres:` images in the workflows and `upgrade_test.sh`, or the embedded PostgreSQL in `Dockerfile.schema`. It can lag a Node security release, so check the nodejs.org blog.
+**By hand.** Dependabot opens minor and patch updates for actions, npm and images; major versions are ignored and nobody is told. The images CI only runs (the scanner and PostgreSQL) are pinned in `.github/pins/Dockerfile`, where Dependabot reads them; read Trivy's security advisories before merging its bump. It does not see the embedded PostgreSQL in `Dockerfile.schema`. It can lag a Node security release, so check the nodejs.org blog.
 
 ## Base images
 

@@ -6,9 +6,8 @@
 # only prints. The scanner reads the image from a file and never gets the Docker socket.
 set -euo pipefail
 
-# The scanner, pinned by version and digest and bumped by hand: read its security advisories first
-# (github.com/aquasecurity/trivy/security/advisories). Dependabot does not see this line.
-TRIVY_IMAGE=aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+# The scanner, pinned by version and digest (.github/pins/Dockerfile).
+TRIVY_IMAGE=$("$(dirname "$0")/pin.sh" trivy)
 
 code=1
 [ "${2:-}" = report ] && code=0

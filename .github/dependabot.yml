@@ -24,8 +24,9 @@ updates:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
 
+  # The Dockerfiles' base images, and the images CI only runs (.github/pins).
   - package-ecosystem: docker
-    directory: "/"
+    directories: ["/", "/.github/pins"]
     schedule:
       interval: weekly
     groups:

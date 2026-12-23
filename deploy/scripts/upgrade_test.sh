@@ -24,7 +24,7 @@ trap cleanup EXIT
 
 docker network create "$net" >/dev/null
 docker run -d --name "$pg" --network "$net" --memory=512m --memory-swap=512m \
-  -e POSTGRES_USER=quaint -e POSTGRES_PASSWORD=ci -e POSTGRES_DB=bloomy postgres:18 >/dev/null
+  -e POSTGRES_USER=quaint -e POSTGRES_PASSWORD=ci -e POSTGRES_DB=bloomy "$("$(dirname "$0")/../../.github/pin.sh" postgres)" >/dev/null
 for _ in $(seq 1 60); do
   docker exec "$pg" pg_isready -h 127.0.0.1 -U quaint -d bloomy >/dev/null && break
   sleep 1
