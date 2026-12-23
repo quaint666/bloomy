@@ -1,0 +1,48 @@
+# Run the upgrade test again for a build that is already published, after production has moved on. It pulls the
+# published images and never builds or pushes. It is its own workflow, not a manual run of images.yml, because the
+# homelab takes the newest green images.yml run on main and expects its "Pin command:" line.
+
+name: upgrade
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The published tag to test (12 hex characters)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  upgrade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Pull the published images and run the upgrade test
+        env:
+          NEW_TAG: ${{ inputs.tag }}
+          OLD_TAG: ${{ vars.PROD_TAG }}
+          OLD_APP_DIGEST: ${{ vars.PROD_APP_DIGEST }}
+          OLD_SCHEMA_DIGEST: ${{ vars.PROD_SCHEMA_DIGEST }}
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          APP_IMAGE: ghcr.io/${{ github.repository }}
+          SCHEMA_IMAGE: ghcr.io/${{ github.repository }}-schema
+          CI_NAME: bloomy-upgrade-${{ github.run_id }}
+        run: |
+          [[ $NEW_TAG =~ ^[0-9a-f]{12}$ ]] || { echo "::error::the tag must be 12 hex characters"; exit 1; }
+          [ -n "$OLD_TAG" ] && [ -n "$OLD_APP_DIGEST" ] && [ -n "$OLD_SCHEMA_DIGEST" ] \
+            || { echo "::error::PROD_TAG, PROD_APP_DIGEST and PROD_SCHEMA_DIGEST must be set"; exit 1; }
+          export NEW_APP="$APP_IMAGE:$NEW_TAG" NEW_SCHEMA="$SCHEMA_IMAGE:$NEW_TAG"
+          export OLD_APP="$APP_IMAGE@$OLD_APP_DIGEST" OLD_SCHEMA="$SCHEMA_IMAGE@$OLD_SCHEMA_DIGEST"
+          echo "$REGISTRY_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          for image in "$NEW_APP" "$NEW_SCHEMA" "$OLD_APP" "$OLD_SCHEMA"; do docker pull -q "$image" > /dev/null; done
+          docker logout ghcr.io
+          deploy/scripts/upgrade_test.sh

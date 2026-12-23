@@ -58,6 +58,7 @@ for path, job_name in (('.github/workflows/test.yml', 'test'), ('.github/workflo
         name = step.get('name', step.get('uses', '?'))
         cond = str(step.get('if', ''))
         if 'uses' in step: results.append((name, 'skipped (action)', 0, [])); continue
+        if 'vars.' in str(step.get('env', '')): results.append((name, 'skipped (needs repository variables)', 0, [])); continue
         if 'github.ref' in cond: results.append((name, 'skipped (main only: push)', 0, [])); continue
         if cond == 'failure()':
             if not failed: results.append((name, 'skipped (nothing failed)', 0, [])); continue

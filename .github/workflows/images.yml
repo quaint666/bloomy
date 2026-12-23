@@ -204,6 +204,25 @@ jobs:
           docker exec -e TAG="$TAG" "$CI_NAME-app" node -e "fetch('http://127.0.0.1:3000/healthz').then(r=>{const b=r.headers.get('x-bloomy-build');console.log('X-Bloomy-Build:',b,'expected',process.env.TAG);process.exit(b===process.env.TAG?0:1)})"
           js "fetch('http://127.0.0.1:3000/api/products').then(r=>r.json()).then(j=>{if(!Array.isArray(j)||j.length===0){console.error('not a non-empty array');process.exit(1)}console.log('/api/products rows:',j.length)})"
 
+      # Would production's version still run if a deploy of this build were rolled back? The script says how. Which
+      # version that is comes from three repository variables, which the homelab sets after a deploy or a rollback.
+      - name: Upgrade test, the version production runs on this build's schema
+        env:
+          OLD_TAG: ${{ vars.PROD_TAG }}
+          OLD_APP_DIGEST: ${{ vars.PROD_APP_DIGEST }}
+          OLD_SCHEMA_DIGEST: ${{ vars.PROD_SCHEMA_DIGEST }}
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          [ -n "$OLD_TAG" ] && [ -n "$OLD_APP_DIGEST" ] && [ -n "$OLD_SCHEMA_DIGEST" ] \
+            || { echo "::error::PROD_TAG, PROD_APP_DIGEST and PROD_SCHEMA_DIGEST must be set"; exit 1; }
+          OLD_APP="$APP_IMAGE@$OLD_APP_DIGEST" OLD_SCHEMA="$SCHEMA_IMAGE@$OLD_SCHEMA_DIGEST"
+          echo "$REGISTRY_TOKEN" | docker login "$REGISTRY" -u "${{ github.actor }}" --password-stdin
+          docker pull -q "$OLD_APP" > /dev/null
+          docker pull -q "$OLD_SCHEMA" > /dev/null
+          docker logout "$REGISTRY"
+          NEW_TAG="$TAG" NEW_APP="$APP_IMAGE:$TAG" NEW_SCHEMA="$SCHEMA_IMAGE:$TAG" OLD_APP="$OLD_APP" OLD_SCHEMA="$OLD_SCHEMA" \
+            deploy/scripts/upgrade_test.sh
+
       - name: Show the app logs if something above failed
         if: failure()
         run: docker logs "$CI_NAME-app" 2>&1 | tail -40 || true
