@@ -88,7 +88,7 @@ jobs:
           docker run -d --name "$CI_NAME-pg" --network "$CI_NAME" \
             --memory=512m --memory-swap=512m \
             -e POSTGRES_USER=quaint -e POSTGRES_PASSWORD=ci -e POSTGRES_DB=bloomy \
-            postgres:18
+            "$(.github/pin.sh postgres)"
           for i in $(seq 1 60); do
             docker exec "$CI_NAME-pg" pg_isready -h 127.0.0.1 -U quaint -d bloomy && break
             sleep 1

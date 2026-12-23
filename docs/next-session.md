@@ -15,7 +15,7 @@ State on 2026-12-23. Replace, do not append.
 
 ## Queue
 
-- Scanner and Postgres image versions in `.github/pins/Dockerfile`, where Dependabot sees them.
+Empty.
 
 ## Known limits
 
@@ -26,5 +26,6 @@ State on 2026-12-23. Replace, do not append.
 ## Not verified
 
 - Whether a Dependabot pull request can read the `PROD_` variables.
+- That Dependabot proposes updates for `.github/pins/Dockerfile` (it runs only from `main`).
 - `deploy/scripts/ci_dryrun.py` since the workflow split.
 - How any page looks: the suites cannot see layout.
