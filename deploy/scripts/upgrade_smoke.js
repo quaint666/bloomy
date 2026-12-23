@@ -31,7 +31,7 @@ const placeOrder = () => call("POST", "/api/orders", {
 }, 201);
 const addCutoff = (n) => call("POST", "/api/admin/cutoffs", { override_date: day(n), deadline_local: `${day(n - 1)}T10:00`, note: "upgrade test" }, 201);
 const login = async () => {
-  const body = await call("POST", "/api/admin/auth/login", { username: USER, password: PASSWORD }, 200);
+  const body = await call("POST", "/api/admin/login", { username: USER, password: PASSWORD }, 200);
   must(body.success && cookie, "sign-in gave no session");
 };
 
