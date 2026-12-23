@@ -22,8 +22,8 @@ Live: https://bloomy.quaintshomelabdomain.uk
 - **Strict Content-Security-Policy.** No inline scripts or styles; customer text goes through `textContent` or an escape helper.
 - **Pages are rendered on the server** from shared partials, with asset fingerprinting (`?v=<hash>`) and an esbuild minify stage in the Dockerfile.
 - **Sessions in PostgreSQL** (`connect-pg-simple`), bcrypt passwords, rate-limited login.
-- **29 test suites, 1,784 checks** against a real server and database, using jsdom for the pages.
-- **CI on GitHub Actions** builds the images, checks the schema against a throwaway PostgreSQL, runs the suites, and publishes to GHCR from `main`.
+- **Test suites** against a real server and database, using jsdom for the pages.
+- **CI on GitHub Actions** runs the suites, scans the images, tests that the version in production survives a rollback on the new schema, and publishes to GHCR from `main`. How: [section 6 of the architecture notes](docs/01-ARCHITECTURE.md#6-build-test-ship).
 
 How it works is in [`docs/01-ARCHITECTURE.md`](docs/01-ARCHITECTURE.md); the API table and the locked design decisions are in [`docs/00-HANDOFF.md`](docs/00-HANDOFF.md).
 

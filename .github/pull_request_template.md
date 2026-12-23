@@ -8,7 +8,7 @@
 <!-- Only if a page looks different: 1440 px and 390 px wide. jsdom cannot see layout, so say if it is unchecked. -->
 
 ## Checklist
-- [ ] All suites end with `0 failed` (`node tests/<name>_test.mjs`, from the repo root)
+- [ ] CI is green (`test`: every suite ends with `0 failed`; `images`)
 - [ ] A new route has its row in the API table (`docs_routes_test` checks it)
 - [ ] A change to `schema.sql` was applied and `plan` says "No changes detected."
 - [ ] No passwords, keys or personal data are in this change
