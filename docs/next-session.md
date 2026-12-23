@@ -6,7 +6,7 @@ State on 2026-12-23. Replace, do not append.
 
 ## Working rules in force
 
-- **No local builds** (H, 2026-12-23, until H says otherwise): no image builds, suites, scans or test containers on H's laptop. Push a branch, open a draft pull request, let CI run it.
+- **Run the full suites in CI; small single checks may run locally** (H, 2026-12-23): no image builds, full test runs or scans on H's laptop. Push a branch, open a draft pull request, let CI run it.
 
 ## Done [verified 2026-12-23]
 
