@@ -43,9 +43,10 @@ def run_step(step):
 
 any_failed = False
 for path, job_name in (('.github/workflows/test.yml', 'test'), ('.github/workflows/images.yml', 'image')):
-    job = yaml.safe_load(open(path))['jobs'][job_name]
+    workflow = yaml.safe_load(open(path))
+    job = workflow['jobs'][job_name]
     env = dict(os.environ)
-    for k, v in job['env'].items():
+    for k, v in {**workflow.get('env', {}), **job['env']}.items():
         env[k] = str(v)
     # local image names (nothing is pulled or pushed) and a fixed run id
     env['APP_IMAGE'] = 'bloomy-trial/app'; env['SCHEMA_IMAGE'] = 'bloomy-trial/schema'; env['CI_NAME'] = 'bloomy-ci-trial'

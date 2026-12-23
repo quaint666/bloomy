@@ -61,7 +61,12 @@ WORKDIR /app
 
 # Dependencies first: this layer is reused until package*.json changes.
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev && npm cache clean --force
+# Two things the blocking scan in CI (images.yml) asks of this stage. `apk upgrade` takes the Alpine security fixes
+# that are newer than the pinned base image. npm is removed once the dependencies are in: the app is started with
+# `node`, and the packages bundled inside npm are otherwise findings in an image that never runs them.
+RUN apk upgrade --no-cache \
+ && npm ci --omit=dev && npm cache clean --force \
+ && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
 # App code, listed explicitly instead of `COPY . .` — so a secret (.env) or a
 # stray file can never end up in the image, even if .dockerignore is wrong.
