@@ -40,7 +40,7 @@ jobs:
         run: .github/scan.sh bloomy:scan
 
       - name: Scan the image production runs
-        if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+        if: ${{ !cancelled() }} # TEMPORARY
         env:
           DIGEST: ${{ vars.PROD_APP_DIGEST }}
           IMAGE: ghcr.io/${{ github.repository }}
