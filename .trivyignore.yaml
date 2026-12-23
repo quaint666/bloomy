@@ -1,0 +1,7 @@
+# Exceptions for the blocking image scan in .github/workflows/images.yml. Each entry needs a `statement` (why) and an
+# `expired_at` date (yyyy-mm-dd); after that date the finding fails the build again. For example:
+#
+#   - id: CVE-0000-00000
+#     statement: why this is accepted for now
+#     expired_at: 2027-01-31
+vulnerabilities: []
