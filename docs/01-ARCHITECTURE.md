@@ -60,7 +60,7 @@ PostgreSQL holds 23 tables: the catalogue and flowers, campaigns and coupons, or
 
 - `Dockerfile`: three stages (browser bundle and minify, server compile, runtime), base images pinned by tag and digest. `Dockerfile.schema` holds pgschema and the seeds.
 - `npm test` builds a throwaway database, starts its own server and runs every suite.
-- CI (`build.yml`) builds both images, checks the schema, runs the suites, and publishes to GHCR from `main` only. It never deploys; deploying is a manual step.
+- CI runs the suites (`test.yml`) and, separately, builds and checks both images and publishes them to GHCR from `main` only (`images.yml`). It never deploys; deploying is a manual step.
 
 ## 7. Limits to know about
 
