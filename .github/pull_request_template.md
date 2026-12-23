@@ -9,7 +9,7 @@
 
 ## Checklist
 - [ ] CI is green (`test`: every suite ends with `0 failed`; `images`)
-- [ ] A new route has its row in the API table (`docs_routes_test` checks it)
+- [ ] A new route has its row in `docs/api.md` (`docs_routes_test` checks it)
 - [ ] A change to `schema.sql` was applied and `plan` says "No changes detected."
 - [ ] No passwords, keys or personal data are in this change
-- [ ] If this changed a decision or a rule, I updated `docs/00-HANDOFF.md` or `CLAUDE.md`
+- [ ] If this changed a decision or a rule, I updated the doc in `docs/` or `CLAUDE.md`

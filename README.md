@@ -23,9 +23,9 @@ Live: https://bloomy.quaintshomelabdomain.uk
 - **Pages are rendered on the server** from shared partials, with asset fingerprinting (`?v=<hash>`) and an esbuild minify stage in the Dockerfile.
 - **Sessions in PostgreSQL** (`connect-pg-simple`), bcrypt passwords, rate-limited login.
 - **Test suites** against a real server and database, using jsdom for the pages.
-- **CI on GitHub Actions** runs the suites, scans the images, tests that the version in production survives a rollback on the new schema, and publishes to GHCR from `main`. How: [section 6 of the architecture notes](docs/01-ARCHITECTURE.md#6-build-test-ship).
+- **CI on GitHub Actions** runs the suites, scans the images, tests that the version in production survives a rollback on the new schema, and publishes to GHCR from `main`. How: [`docs/ci.md`](docs/ci.md).
 
-How it works is in [`docs/01-ARCHITECTURE.md`](docs/01-ARCHITECTURE.md); the API table and the locked design decisions are in [`docs/00-HANDOFF.md`](docs/00-HANDOFF.md).
+How it works is in [`docs/architecture.md`](docs/architecture.md); the [documentation map](docs/00-HANDOFF.md) lists the rest.
 
 ## Run it locally
 
@@ -70,8 +70,7 @@ partials/, content/       shared page parts; blog posts
 schema.sql, seed-*.sql    the schema and the seed data
 Dockerfile, Dockerfile.schema   app image; schema and seed tools
 tests/                    the suites
-docs/01-ARCHITECTURE.md   how it works, in short
-docs/00-HANDOFF.md        architecture detail, the API table and decisions
+docs/                     00-HANDOFF.md is the map: architecture, API, decisions, CI, operations
 ```
 
 ## Notes

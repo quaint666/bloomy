@@ -130,7 +130,7 @@ async function quote(db: Queryable, input: QuoteInput): Promise<Quote> {
     `SELECT vat_rate, ring1_fee, ring2_fee, ring3_fee, style_fee_bo, style_fee_gio, style_fee_hop FROM settings`
   );
   const settingsRow = settingsRows[0];
-  if (!settingsRow) throw new Error("Bloomy: the settings row is missing"); // as before, the quote answers 500 (HANDOFF)
+  if (!settingsRow) throw new Error("Bloomy: the settings row is missing"); // as before, the quote answers 500 (docs/operations.md)
   const settings: SettingsRow = settingsRow; // a plain type, so the function declarations below need no narrowing
 
   // Every requested product with all of its sizes, in one query.

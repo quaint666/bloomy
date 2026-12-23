@@ -1,4 +1,4 @@
-// The API table in docs/00-HANDOFF.md against the routes the server really has. It reads files only (no server, no
+// The API table in docs/api.md against the routes the server really has. It reads files only (no server, no
 // database), so it also runs on a checkout with nothing built.
 //
 // Run from the repo root:   node tests/docs_routes_test.mjs
@@ -29,7 +29,7 @@ check("the reader followed every mount and every route in the code", problems.le
 check("setup: the reader found a plausible number of routes", real.size >= 70, String(real.size));
 
 // ---- the rows of the table
-const doc = read("docs/00-HANDOFF.md");
+const doc = read("docs/api.md");
 const rows = new Map(); // "METHOD /path" -> { auth, file }
 for (const line of doc.split("\n")) {
   const m = line.match(/^\| (GET|POST|PATCH|PUT|DELETE|HEAD) \| `([^`]+)`[^|]*\| ([^|]+) \| ([^|]+) \|/);
@@ -46,7 +46,8 @@ check("each row names the file the route is in, as the .ts it is written in", wr
 
 // ---- file names in the prose
 const mentioned = new Set();
-for (const f of ["docs/00-HANDOFF.md", "README.md", "CLAUDE.md"]) for (const [, name, ext] of read(f).matchAll(/\broutes\/([\w-]+)\.(js|ts)\b/g)) mentioned.add(`${f}: routes/${name}.${ext}`);
+const docs = fs.readdirSync(path.join(ROOT, "docs")).filter((f) => f.endsWith(".md")).map((f) => `docs/${f}`);
+for (const f of [...docs, "README.md", "CLAUDE.md"]) for (const [, name, ext] of read(f).matchAll(/\broutes\/([\w-]+)\.(js|ts)\b/g)) mentioned.add(`${f}: routes/${name}.${ext}`);
 const stale = [...mentioned].filter((s) => { const [, name, ext] = s.match(/routes\/([\w-]+)\.(js|ts)$/); return ext === "js" || !fs.existsSync(path.join(ROOT, "routes", `${name}.ts`)); });
 check("no doc names a routes/ file that is not there (the sources are .ts; .js is only build output)", stale.length === 0, stale.slice(0, 6).join("; ") + (stale.length > 6 ? ` ... (${stale.length})` : ""));
 
