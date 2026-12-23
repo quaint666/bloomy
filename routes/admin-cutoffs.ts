@@ -25,7 +25,7 @@ const overrideSchema = z.object({
 router.get("/", requireAdmin, async (_req, res, next) => {
   try {
     const { rows } = await pool.query<AdminCutoffRow>(
-      `SELECT id, override_date, deadline, memo AS note FROM cutoff_overrides ORDER BY override_date`
+      `SELECT id, override_date, deadline, note FROM cutoff_overrides ORDER BY override_date`
     );
     // override_date now comes back as a plain "YYYY-MM-DD" string directly
     // (see db.js's type-parser override) — no per-row mapping needed.
@@ -57,10 +57,10 @@ router.post("/", requireAdmin, async (req, res, next) => {
 
   try {
     const { rows } = await pool.query<AdminCutoffRow>(
-      `INSERT INTO cutoff_overrides (override_date, deadline, memo)
+      `INSERT INTO cutoff_overrides (override_date, deadline, note)
        VALUES ($1, $2, $3)
-       ON CONFLICT (override_date) DO UPDATE SET deadline = EXCLUDED.deadline, memo = EXCLUDED.memo
-       RETURNING id, override_date, deadline, memo AS note`,
+       ON CONFLICT (override_date) DO UPDATE SET deadline = EXCLUDED.deadline, note = EXCLUDED.note
+       RETURNING id, override_date, deadline, note`,
       [override_date, deadlineWithOffset, note || null]
     );
     res.status(201).json(rows[0]);

@@ -359,7 +359,7 @@ CREATE TABLE cutoff_overrides (
   id SERIAL PRIMARY KEY,
   override_date DATE NOT NULL UNIQUE,
   deadline TIMESTAMPTZ NOT NULL,
-  memo TEXT,
+  note TEXT,
   created_at TIMESTAMP NOT NULL DEFAULT now()
 );
 
