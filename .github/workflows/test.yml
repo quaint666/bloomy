@@ -1,0 +1,108 @@
+# Bloomy tests: every suite, on the Node the Dockerfile pins, against a throwaway Postgres that the schema image
+# filled. `test` is the check a pull request must pass, so this runs on every pull request and every push to main,
+# with no path filter: a required check that never starts would leave a docs-only pull request waiting for ever.
+
+name: test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SCHEMA_IMAGE: bloomy-schema-test
+      CI_NAME: bloomy-test-${{ github.run_id }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Build the schema image
+        run: |
+          docker build --provenance=false -f Dockerfile.schema -t "$SCHEMA_IMAGE" .
+
+      - name: Start a throwaway Postgres on a private network
+        run: |
+          docker rm -f "$CI_NAME-pg" 2>/dev/null || true
+          docker network rm "$CI_NAME" 2>/dev/null || true
+          docker network create "$CI_NAME"
+          docker run -d --name "$CI_NAME-pg" --network "$CI_NAME" \
+            --memory=512m --memory-swap=512m \
+            -e POSTGRES_USER=quaint -e POSTGRES_PASSWORD=ci -e POSTGRES_DB=bloomy \
+            postgres:18
+          for i in $(seq 1 60); do
+            docker exec "$CI_NAME-pg" pg_isready -h 127.0.0.1 -U quaint -d bloomy && break
+            sleep 1
+          done
+          docker exec "$CI_NAME-pg" pg_isready -h 127.0.0.1 -U quaint -d bloomy
+
+      - name: Apply schema.sql and load the seed data with the schema image
+        run: |
+          docker run --rm --network "$CI_NAME" -e PGPASSWORD=ci "$SCHEMA_IMAGE" apply --auto-approve \
+            --file /schema.sql --host "$CI_NAME-pg" --db bloomy --user quaint --schema public
+          docker run --rm --network "$CI_NAME" -e PGHOST="$CI_NAME-pg" -e PGUSER=quaint -e PGDATABASE=bloomy -e PGPASSWORD=ci \
+            --entrypoint /seed.sh "$SCHEMA_IMAGE"
+
+      # The suites need the source tree (six of them start `node server.js` themselves) and the image
+      # has no tests/, so they run in a container of the Node image the Dockerfile pins, with the
+      # checkout copied in. The Node tag is read from the Dockerfile, not repeated here. The server
+      # runs from source (render_test hashes the unminified CSS/JS, the image serves minified).
+      # They use the throwaway database above, which the seed step filled; the suites restore the rows
+      # they touch. The key is random per run and shared by the server and twofa_test.
+      # release_diff_test needs git and bash, which the node alpine test container below does not have (and installing them
+      # there needs the alpine mirror, which failed once with a TLS error and held back a publish). The runner has both and a
+      # Node, and the test uses nothing else, so it runs here; inside the container it says it was skipped.
+      - name: Test deploy/scripts/release_diff.sh on the runner
+        run: node tests/release_diff_test.mjs
+
+      - name: Run all test suites on the pinned Node, from source
+        run: |
+          NODE_IMAGE=$(sed -n 's/^FROM \(node:[^ ]*\) AS compile$/\1/p' Dockerfile)
+          [ -n "$NODE_IMAGE" ]
+          echo "suites run on $NODE_IMAGE"
+          docker create --name "$CI_NAME-tests" --network "$CI_NAME" -w /app \
+            -e DB_HOST="$CI_NAME-pg" -e DB_PORT=5432 -e DB_USER=quaint -e DB_NAME=bloomy -e DB_PASSWORD=ci \
+            -e SESSION_SECRET=ci -e BLOOMY_BASE_URL=http://localhost:3000 \
+            -e ZALOPAY_APP_ID=1 -e ZALOPAY_KEY1=ci -e ZALOPAY_KEY2=ci \
+            -e ZALOPAY_ENDPOINT=https://sb-openapi.zalopay.vn \
+            -e EMAIL_MODE=log -e NODE_ENV=development -e PORT=3000 -e BASE=http://localhost:3000 \
+            -e TOTP_ENCRYPTION_KEY="$(openssl rand -base64 32)" \
+            "$NODE_IMAGE" sh -ec '
+              npm ci --silent
+              (cd tests && npm ci --silent)
+              npm run build --silent
+              node -v
+              node server.js > /tmp/server.log 2>&1 &
+              for i in $(seq 1 30); do
+                wget -qO /dev/null http://127.0.0.1:3000/healthz 2>/dev/null && break
+                sleep 1
+              done
+              wget -qO- http://127.0.0.1:3000/healthz; echo
+              bad=0
+              for t in tests/*_test.mjs; do
+                if node "$t" > /tmp/suite.log 2>&1; then
+                  echo "ok   $t: $(tail -1 /tmp/suite.log)"
+                else
+                  echo "FAIL $t"; grep -a FAIL /tmp/suite.log | head -20; tail -3 /tmp/suite.log
+                  bad=1
+                fi
+              done
+              [ "$bad" -eq 0 ] || { echo "--- server log"; tail -30 /tmp/server.log; }
+              [ "$bad" -eq 0 ]
+            '
+          tar --exclude=./.git --exclude=./node_modules --exclude=./tests/node_modules \
+            --transform='s,^\.,app,' -cf - . | docker cp - "$CI_NAME-tests:/"
+          docker start -a "$CI_NAME-tests"
+
+      - name: Clean up
+        if: always()
+        run: |
+          docker rm -f "$CI_NAME-tests" "$CI_NAME-pg" 2>/dev/null || true
+          docker network rm "$CI_NAME" 2>/dev/null || true
+          docker rmi "$SCHEMA_IMAGE" 2>/dev/null || true

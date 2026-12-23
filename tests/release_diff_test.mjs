@@ -23,7 +23,7 @@ let passed = 0, failed = 0;
 function check(name, cond, extra = "") { if (cond) passed++; else { failed++; console.log(`FAIL ${name}${extra ? " :: " + extra : ""}`); } }
 
 // The node alpine container the other suites run in has neither git nor bash: CI runs this suite in its own step on the runner
-// (build.yml), and here it says so and counts nothing. On a machine that has both (yours, the runner) it always runs.
+// (test.yml), and here it says so and counts nothing. On a machine that has both (yours, the runner) it always runs.
 const has = (cmd) => spawnSync(cmd, ["--version"], { encoding: "utf8" }).status === 0;
 if (!has("git") || !has("bash")) {
   console.log("skipped: this machine has no git or bash (CI runs this suite on the runner, in its own step)");
