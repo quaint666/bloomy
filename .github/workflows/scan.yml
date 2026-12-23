@@ -1,0 +1,53 @@
+# A vulnerability can be published when no code changes, and images.yml only looks when an image is built. Once a week
+# this scans two images; a failed run is the notice (GitHub's mail). It publishes nothing.
+#   - main, built fresh as images.yml does it: would main pass the gate today?
+#   - the image production runs (PROD_APP_DIGEST). The build takes Alpine's fixes (`apk upgrade`), so a fresh build can
+#     be clean while the image that is running is not.
+
+name: scan
+
+on:
+  schedule:
+    - cron: "17 2 * * 1" # Mondays, 02:17 UTC
+  workflow_dispatch:
+  # A change to the scan itself is tried on its pull request (main's image only: production's findings are not the
+  # pull request's to fix).
+  pull_request:
+    paths:
+      - ".github/workflows/scan.yml"
+      - ".github/scan.sh"
+      - ".github/pin.sh"
+      - ".github/pins/**"
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Build main's app image
+        run: docker build --pull --provenance=false -t bloomy:scan .
+
+      - name: Scan it
+        run: .github/scan.sh bloomy:scan
+
+      - name: Scan the image production runs
+        if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+        env:
+          DIGEST: ${{ vars.PROD_APP_DIGEST }}
+          IMAGE: ghcr.io/${{ github.repository }}
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          [ -n "$DIGEST" ] || { echo "::error::PROD_APP_DIGEST must be set"; exit 1; }
+          echo "$REGISTRY_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker pull -q "$IMAGE@$DIGEST" > /dev/null
+          docker logout ghcr.io
+          .github/scan.sh "$IMAGE@$DIGEST"
