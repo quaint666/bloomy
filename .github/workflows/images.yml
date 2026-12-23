@@ -69,26 +69,6 @@ jobs:
             "$TRIVY_IMAGE" image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed \
             --ignorefile /.trivyignore.yaml --show-suppressed --exit-code 1 "$APP_IMAGE:$TAG"
 
-      - name: TEMPORARY, prove that an expired exception fails again
-        run: |
-          BASE=$(sed -n 's/^FROM \(node:[^ ]*\) AS compile$/\1/p' Dockerfile)
-          docker pull -q "$BASE"
-          scan() {
-            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$RUNNER_TEMP:/x" \
-              "$TRIVY_IMAGE" image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed "$@" "$BASE"
-          }
-          scan -q --format json --output /x/found.json
-          IDS=$(jq -r '.Results[].Vulnerabilities[]?.VulnerabilityID' "$RUNNER_TEMP/found.json" | sort -u)
-          [ -n "$IDS" ]
-          ignore() { echo 'vulnerabilities:'; for id in $IDS; do printf '  - id: %s\n    statement: proof\n    expired_at: %s\n' "$id" "$1"; done; }
-          ignore 2099-01-01 > "$RUNNER_TEMP/valid.yaml"
-          ignore 2000-01-01 > "$RUNNER_TEMP/expired.yaml"
-          scan -q --ignorefile /x/valid.yaml --exit-code 1 > /dev/null
-          echo "unexpired entries: scan passed"
-          CODE=0; scan -q --ignorefile /x/expired.yaml --exit-code 1 > /dev/null || CODE=$?
-          echo "expired entries: exit code $CODE"
-          [ "$CODE" -eq 1 ]
-
       # Report only until its first results have been read.
       - name: Scan the schema image (report only)
         run: |
