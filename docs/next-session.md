@@ -15,7 +15,6 @@ State on 2026-12-23. Replace, do not append.
 
 ## Queue
 
-- A weekly scheduled scan of `main`.
 - Scanner and Postgres image versions in `.github/pins/Dockerfile`, where Dependabot sees them.
 
 ## Known limits

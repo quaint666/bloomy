@@ -30,11 +30,6 @@ on:
 permissions:
   contents: read
 
-env:
-  # The scanner, pinned by version and digest and bumped by hand: read its security advisories first
-  # (github.com/aquasecurity/trivy/security/advisories). Dependabot does not see this line.
-  TRIVY_IMAGE: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
-
 jobs:
   image:
     runs-on: ubuntu-latest
@@ -64,16 +59,11 @@ jobs:
       # Fails on a HIGH or CRITICAL finding that has a fix. An exception goes in .trivyignore.yaml, with a reason and
       # an expiry date. It runs before the registry login, so a failing image is never pushed.
       - name: Scan the app image, fail on HIGH and CRITICAL with a fix
-        run: |
-          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/.trivyignore.yaml:/.trivyignore.yaml:ro" \
-            "$TRIVY_IMAGE" image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed \
-            --ignorefile /.trivyignore.yaml --show-suppressed --exit-code 1 "$APP_IMAGE:$TAG"
+        run: .github/scan.sh "$APP_IMAGE:$TAG"
 
-      # Report only until its first results have been read.
+      # Report only: the findings inside the pgschema binary need a newer pgschema.
       - name: Scan the schema image (report only)
-        run: |
-          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
-            "$TRIVY_IMAGE" image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 0 "$SCHEMA_IMAGE:$TAG"
+        run: .github/scan.sh "$SCHEMA_IMAGE:$TAG" report
 
       # Runs on the image's own Node (the version production uses), not on
       # whatever Node the job image happens to ship.
