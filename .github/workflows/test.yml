@@ -58,6 +58,10 @@ jobs:
       # release_diff_test needs git and bash, which the node alpine test container below does not have (and installing them
       # there needs the alpine mirror, which failed once with a TLS error and held back a publish). The runner has both and a
       # Node, and the test uses nothing else, so it runs here; inside the container it says it was skipped.
+      # docs_check_test lists the tracked files with git, which the test container has not got either.
+      - name: Check the docs against the tree, on the runner
+        run: node tests/docs_check_test.mjs
+
       - name: Test deploy/scripts/release_diff.sh on the runner
         run: node tests/release_diff_test.mjs
 

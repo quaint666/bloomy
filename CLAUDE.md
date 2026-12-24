@@ -19,7 +19,7 @@ node tests/<name>_test.mjs    # one suite by hand, against the server you starte
 ```
 
 ## Rules and gotchas
-- Every `tests/*_test.mjs` must end with `0 failed` (29 suites, 1,784 checks, all green on 2026-11-22 on Node 26.13.0; the first 15 were also green on 2026-10-10, on Node 26.13.1 on 2026-11-13 and on PostgreSQL 18.6 on 2026-11-11); CI runs all of them on every pull request and every push to `main` (`.github/workflows/test.yml`, from source on the Dockerfile's Node). `test` is required on `main`, but publishing (`images.yml`) does not wait for it, so a red suite on `main` can still publish.
+- Every `tests/*_test.mjs` must end with `0 failed`; CI runs all of them on every pull request and every push to `main` (`.github/workflows/test.yml`, from source on the Dockerfile's Node). `test` is required on `main`, but publishing (`images.yml`) does not wait for it, so a red suite on `main` can still publish.
 - `TOTP_ENCRYPTION_KEY` is required (the server exits 1 without it) and `twofa_test` needs the same value as the running server; never use the production key.
 - `npm test` (`tests/run_all.mjs`) creates `bloomy_test_<id>`, loads `schema.sql` and the seeds, starts its own server, runs every suite and drops the database, so the limiters and leftover test rows never matter and your `bloomy` database is untouched. A suite run by hand against a long-running server still shares that server's 20-per-15-minutes order limiter: restart the server if you see 429s.
 - Suites write real rows and restore them: local DB only, never production, never against a server with `EMAIL_MODE=send`.
@@ -45,4 +45,5 @@ node tests/<name>_test.mjs    # one suite by hand, against the server you starte
 - One branch per task, small commits, one pull request per branch of about 300 changed lines or fewer (say why if more; docs, images and lockfiles do not count) (`.github/pull_request_template.md`; CI only builds a branch that has one); the user reviews the diff and merges. `.github/CODEOWNERS` is `* @quaint666`.
 
 ## Docs (open when the task touches them)
+- `tests/docs_check_test.mjs` fails on a dead link, path or pointer into the docs, on a retired name outside `docs/history.md`, and on an email, private address or home path in a tracked file.
 - `docs/00-HANDOFF.md`: the map of the docs. Most used: `architecture.md`, `api.md`, `decisions.md`, `ci.md`, `next-session.md`. A change and its doc go in the same pull request.
